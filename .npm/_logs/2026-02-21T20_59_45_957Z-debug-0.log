@@ -1,0 +1,41 @@
+0 verbose cli /data/data/com.termux/files/usr/bin/node /data/data/com.termux/files/usr/lib/node_modules/npm/bin/npm-cli.js
+1 info using npm@11.10.1
+2 info using node@v25.3.0
+3 silly config load:file:/data/data/com.termux/files/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/data/data/com.termux/files/home/.npmrc
+5 silly config load:file:/data/data/com.termux/files/usr/etc/npmrc
+6 verbose title npm exec servw
+7 verbose argv "exec" "--" "servw"
+8 verbose logfile logs-max:10 dir:/data/data/com.termux/files/home/.npm/_logs/2026-02-21T20_59_45_957Z-
+9 verbose logfile /data/data/com.termux/files/home/.npm/_logs/2026-02-21T20_59_45_957Z-debug-0.log
+10 silly logfile done cleaning log files
+11 silly packumentCache heap:1077149696 maxSize:269287424 maxEntrySize:134643712
+12 http fetch GET 404 https://registry.npmjs.org/servw 793ms (cache skip)
+13 http fetch GET 404 https://registry.npmjs.org/servw 329ms (cache skip)
+14 verbose stack HttpErrorGeneral: 404 Not Found - GET https://registry.npmjs.org/servw - Not found
+14 verbose stack     at /data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/npm-registry-fetch/lib/check-response.js:103:15
+14 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+14 verbose stack     at async RegistryFetcher.packument (/data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/pacote/lib/registry.js:90:19)
+14 verbose stack     at async RegistryFetcher.manifest (/data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/pacote/lib/registry.js:128:23)
+14 verbose stack     at async getManifest (/data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/libnpmexec/lib/index.js:29:22)
+14 verbose stack     at async missingFromTree (/data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/libnpmexec/lib/index.js:69:22)
+14 verbose stack     at async /data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/libnpmexec/lib/index.js:191:32
+14 verbose stack     at async Promise.all (index 0)
+14 verbose stack     at async exec (/data/data/com.termux/files/usr/lib/node_modules/npm/node_modules/libnpmexec/lib/index.js:189:3)
+14 verbose stack     at async Npm.exec (/data/data/com.termux/files/usr/lib/node_modules/npm/lib/npm.js:209:9)
+15 verbose statusCode 404
+16 verbose pkgid servw@*
+17 error code E404
+18 error 404 Not Found - GET https://registry.npmjs.org/servw - Not found
+19 error 404
+20 error 404  The requested resource 'servw@*' could not be found or you do not have permission to access it.
+21 error 404
+22 error 404 Note that you can also install from a
+23 error 404 tarball, folder, http url, or git url.
+24 verbose cwd /data/data/com.termux/files/home
+25 verbose os Linux 5.10.226-android12-9-00047-g4968e29b7f92-ab12786767
+26 verbose node v25.3.0
+27 verbose npm  v11.10.1
+28 verbose exit 1
+29 verbose code 1
+30 error A complete log of this run can be found in: /data/data/com.termux/files/home/.npm/_logs/2026-02-21T20_59_45_957Z-debug-0.log

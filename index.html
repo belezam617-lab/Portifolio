@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfólio</title>
+
+<style>
+body{margin:0;font-family:serif;background:black;color:white;overflow:hidden}
+#loadingScreen{position:fixed;width:100%;height:100%;background:black;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999}
+#loadingScreen span{color:#00ff88;font-size:28px;z-index:2}
+#site{display:none;overflow-x:hidden}
+canvas{position:fixed;top:0;left:0;z-index:-1}
+.topo{display:flex;gap:15px;justify-content:center;margin-top:20px}
+.btn{padding:10px 25px;border:2px solid #00ff88;background:transparent;color:#00ff88;font-size:18px}
+.ativo{background:#002b1f;box-shadow:0 0 15px #00ff88}
+.container{padding:20px; display:flex; justify-content:center; flex-direction:column; align-items:center;}
+select,input[type=file]{width:100%;margin-top:15px;padding:15px;background:#333;color:white;border:none;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px;width:100%; max-width:800px;}
+.item{position:relative}
+.item img,.item video{width:100%;border-radius:10px}
+.del{position:absolute;top:5px;right:5px;background:red;border:none;color:white;padding:5px}
+.sumindo{transform:scale(0.8);opacity:0;transition:0.3s}
+textarea{width:90%;max-width:600px;min-width:300px;height:150px;background:#002b1f;color:white;border:none;padding:15px;font-family:serif;font-size:16px;border-radius:10px;box-sizing:border-box;margin:0 auto;display:block;}
+.saveBtn{margin-top:15px;padding:10px 20px;background:#00ff88;color:black;border:none;font-weight:bold;cursor:pointer;border-radius:5px;}
+</style>
+</head>
+
+<body>
+
+<div id="loadingScreen">
+<canvas id="matrixLoading"></canvas>
+<span>iniciando...</span>
+</div>
+
+<div id="site">
+
+<canvas id="matrix"></canvas>
+
+<div class="topo">
+<button class="btn ativo" onclick="mostrar('portfolio',this)">Portfólio</button>
+<button class="btn" onclick="mostrar('sobre',this)">Sobre mim</button>
+</div>
+
+<div class="container" id="portfolio">
+
+<h2>Enviar arquivos</h2>
+
+<select id="tipo">
+<option value="all">Fotos e vídeos</option>
+<option value="image">Somente fotos</option>
+<option value="video">Somente vídeos</option>
+</select>
+
+<input type="file" id="fileInput" multiple accept="image/*,video/*">
+
+<div class="grid" id="galeria"></div>
+
+<button class="saveBtn" id="saveBtn">💾 Salvar portfólio</button>
+
+</div>
+
+<div class="container" id="sobre" style="display:none;">
+<div id="textoSobre"></div>
+<button class="saveBtn" id="saveSobreBtn">💾 Salvar Sobre mim</button>
+</div>
+
+</div>
+
+<script>
+
+// ======= ADMIN CHECK =======
+const admin = new URLSearchParams(window.location.search).get("admin") === "true"
+
+// ======= LOADING =======
+setTimeout(()=>{
+loadingScreen.style.display="none"
+site.style.display="block"
+document.body.style.overflow="auto"
+},4000)
+
+// ======= SWITCH TABS =======
+function mostrar(id,el){
+document.querySelectorAll(".container").forEach(c=>c.style.display="none")
+document.getElementById(id).style.display="block"
+document.querySelectorAll(".btn").forEach(b=>b.classList.remove("ativo"))
+el.classList.add("ativo")
+}
+
+// ======= TIPO DE ARQUIVO =======
+tipo.onchange=()=>{
+if(tipo.value=="image") fileInput.accept="image/*"
+else if(tipo.value=="video") fileInput.accept="video/*"
+else fileInput.accept="image/*,video/*"
+}
+
+// ======= FUNÇÃO DE GALERIA =======
+const galeriaEl = document.getElementById("galeria")
+let galeria = JSON.parse(localStorage.getItem("galeria")) || []
+
+function renderGaleria(){
+  galeriaEl.innerHTML=""
+  galeria.forEach((item,index)=>{
+    let div=document.createElement("div")
+    div.className="item"
+    if(item.type.startsWith("image")){
+      let img=document.createElement("img")
+      img.src=item.src
+      div.appendChild(img)
+    }else{
+      let video=document.createElement("video")
+      video.src=item.src
+      video.controls=true
+      div.appendChild(video)
+    }
+    if(admin){
+      let btn=document.createElement("button")
+      btn.className="del"
+      btn.innerText="🗑"
+      btn.onclick=()=>{
+        div.classList.add("sumindo")
+        setTimeout(()=>{
+          galeria.splice(index,1)
+          renderGaleria()
+        },300)
+      }
+      div.appendChild(btn)
+    }
+    galeriaEl.appendChild(div)
+  })
+}
+
+// ======= UPLOAD =======
+if(admin){
+  fileInput.addEventListener("change",function(e){
+    Array.from(this.files).forEach(file=>{
+      const url = URL.createObjectURL(file)
+      galeria.push({src:url,type:file.type})
+    })
+    renderGaleria()
+    this.value=""
+  })
+}
+
+// ======= SALVAR GALERIA =======
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  localStorage.setItem("galeria",JSON.stringify(galeria))
+  alert("Portfólio salvo!")
+})
+
+// ======= SOBRE MIM =======
+let textoSalvo = localStorage.getItem("sobreMim") || "Escreva sobre você..."
+const textoSobreEl = document.getElementById("textoSobre")
+
+if(admin){
+  textoSobreEl.innerHTML = `<textarea id="editSobre">${textoSalvo}</textarea>`
+}else{
+  textoSobreEl.innerHTML = `<p>${textoSalvo}</p>`
+}
+
+// ======= SALVAR SOBRE MIM =======
+if(admin){
+  document.getElementById("saveSobreBtn").addEventListener("click",()=>{
+    const val = document.getElementById("editSobre").value
+    localStorage.setItem("sobreMim",val)
+    alert("Sobre mim salvo!")
+  })
+}
+
+// ======= MATRIX LOADING =======
+function criarMatrix(canvasId){
+const canvas=document.getElementById(canvasId)
+const ctx=canvas.getContext("2d")
+canvas.height=window.innerHeight
+canvas.width=window.innerWidth
+let letras="01".split("")
+let fontSize=14
+let colunas=canvas.width/fontSize
+let gotas=[]
+for(let x=0;x<colunas;x++) gotas[x]=1
+setInterval(()=>{
+ctx.fillStyle="rgba(0,0,0,0.05)"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+ctx.fillStyle="#0f0"
+ctx.font=fontSize+"px monospace"
+for(let i=0;i<gotas.length;i++){
+let texto=letras[Math.floor(Math.random()*letras.length)]
+ctx.fillText(texto,i*fontSize,gotas[i]*fontSize)
+if(gotas[i]*fontSize>canvas.height && Math.random()>0.975) gotas[i]=0
+gotas[i]++
+}
+},33)
+}
+
+criarMatrix("matrixLoading")
+criarMatrix("matrix")
+
+// ======= RENDER INICIAL =======
+renderGaleria()
+
+</script>
+</body>
+</html>
+
